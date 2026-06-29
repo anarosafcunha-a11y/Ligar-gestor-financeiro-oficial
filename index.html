@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finanças Pro - Premium Dashboard</title>
+    <!-- Importação da fonte com estética Google Sans (Plus Jakarta Sans) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-principal: #0b0f19;
+            --bg-card: #151b2c;
+            --bg-input: #1f273f;
+            --texto-p: #f8fafc;
+            --texto-s: #64748b;
+            --cor-entrada: #10b981;
+            --cor-saida: #ef4444;
+            --cor-azul: #3b82f6;
+            --cor-azul-hover: #1d4ed8;
+            --cor-mp: #009ee3;
+            --cor-mp-hover: #0087c4;
+            --borda-raio: 16px;
+            --transicao: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', '-apple-system', BlinkMacSystemFont, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background-color: var(--bg-principal);
+            color: var(--texto-p);
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1040px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        header h1 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        header h1 span {
+            color: var(--cor-azul);
+        }
+
+        #data-atual {
+            font-size: 0.85rem;
+            color: var(--texto-s);
+            font-weight: 600;
+            text-transform: capitalize;
+        }
+
+        /* Dashboard de Saldos */
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            padding: 24px;
+            border-radius: var(--borda-raio);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+        }
+
+        .card.entrada::after { background: var(--cor-entrada); }
+        .card.saida::after { background: var(--cor-saida); }
+        .card.total::after { background: var(--cor-azul); }
+
+        .card-titulo {
+            font-size: 0.8rem;
+            color: var(--texto-s);
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .card-valor {
+            font-size: 1.85rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            transition: var(--transicao);
+        }
+
+        /* Layout Grid Principal */
+        .conteudo-principal {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+        }
+
+        @media (min-width: 768px) {
+            .conteudo-principal {
+                grid-template-columns: 360px 1fr;
+            }
+        }
+
+        /* Coluna da Esquerda (Formulário + Apoio) */
+        .coluna-esquerda {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Painel Formulário */
+        .painel-form {
+            background-color: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            padding: 24px;
+            border-radius: var(--borda-raio);
+            height: fit-content;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .form-grupo {
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-size: 0.85rem;
+            color: var(--texto-s);
+            font-weight: 600;
+        }
+
+        input, select {
+            background-color: var(--bg-input);
+            border: 2px solid transparent;
+            color: var(--texto-p);
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 1rem;
+            outline: none;
+            transition: var(--transicao);
+            width: 100%;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--cor-azul);
+            background-color: rgba(59, 130, 246, 0.03);
+        }
+
+        .btn-submit {
+            background-color: var(--cor-azul);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transicao);
+            width: 100%;
+        }
+
+        .btn-submit:hover {
+            background-color: var(--cor-azul-hover);
+            transform: translateY(-1px);
+        }
+
+        /* Widget de Apoio (Mercado Pago CTA) */
+        .painel-apoio {
+            background-color: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            padding: 20px;
+            border-radius: var(--borda-raio);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            text-align: center;
+        }
+
+        .apoio-texto {
+            font-size: 0.85rem;
+            color: var(--texto-s);
+            line-height: 1.4;
+            font-weight: 500;
+        }
+
+        .apoio-texto strong {
+            color: var(--texto-p);
+        }
+
+        .btn-apoio {
+            background-color: var(--cor-mp);
+            color: white;
+            text-decoration: none;
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: var(--transicao);
+            box-shadow: 0 4px 12px rgba(0, 158, 227, 0.2);
+        }
+
+        .btn-apoio:hover {
+            background-color: var(--cor-mp-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(0, 158, 227, 0.3);
+        }
+
+        .btn-apoio:active {
+            transform: translateY(0);
+        }
+
+        /* Painel Histórico */
+        .painel-transacoes {
+            background-color: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            padding: 24px;
+            border-radius: var(--borda-raio);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .topo-historico {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .titulo-lista {
+            font-size: 1.15rem;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+
+        /* Filtros Modulados */
+        .filtros-container {
+            display: flex;
+            background-color: var(--bg-input);
+            padding: 4px;
+            border-radius: 10px;
+        }
+
+        .btn-filtro {
+            background: none;
+            border: none;
+            color: var(--texto-s);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transicao);
+        }
+
+        .btn-filtro.ativo {
+            background-color: var(--bg-card);
+            color: var(--texto-p);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Lista de Itens */
+        .lista-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-height: 520px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .lista-container::-webkit-scrollbar {
+            width: 5px;
+        }
+        .lista-container::-webkit-scrollbar-thumb {
+            background-color: var(--bg-input);
+            border-radius: 10px;
+        }
+
+        .item-transacao {
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            padding: 16px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: var(--transicao);
+            animation: renderIn 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes renderIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .item-transacao:hover {
+            background: rgba(255, 255, 255, 0.03);
+            border-color: rgba(255, 255, 255, 0.06);
+        }
+
+        .info-esquerda {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .transacao-desc {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--texto-p);
+        }
+
+        .transacao-data {
+            font-size: 0.75rem;
+            color: var(--texto-s);
+            font-weight: 500;
+        }
+
+        .info-direita {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .transacao-valor {
+            font-weight: 700;
+            font-size: 1rem;
+            letter-spacing: -0.3px;
+        }
+
+        .transacao-valor.tipo-entrada { color: var(--cor-entrada); }
+        .transacao-valor.tipo-saida { color: var(--cor-saida); }
+
+        .btn-deletar {
+            background: none;
+            border: none;
+            color: var(--texto-s);
+            cursor: pointer;
+            font-size: 1.1rem;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transicao);
+        }
+
+        .btn-deletar:hover {
+            color: var(--cor-saida);
+            background-color: rgba(239, 68, 68, 0.1);
+        }
+
+        .lista-vazia {
+            text-align: center;
+            color: var(--texto-s);
+            padding: 48px 16px;
+            font-size: 0.9rem;
+            border: 2px dashed rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            font-weight: 500;
+        }
+
+        .btn-limpar {
+            background: none;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            color: var(--texto-s);
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transicao);
+            align-self: flex-end;
+        }
+
+        .btn-limpar:hover {
+            background-color: rgba(239, 68, 68, 0.08);
+            color: var(--cor-saida);
+            border-color: rgba(239, 68, 68, 0.2);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Finanças<span>Pro</span></h1>
+            <div id="data-atual"></div>
+        </header>
+
+        <!-- Cards Superiores do Dashboard -->
+        <section class="dashboard">
+            <div class="card entrada">
+                <span class="card-titulo">Entradas</span>
+                <span class="card-valor" id="total-entradas">R$ 0,00</span>
+            </div>
+            <div class="card saida">
+                <span class="card-titulo">Saídas</span>
+                <span class="card-valor" id="total-saidas">R$ 0,00</span>
+            </div>
+            <div class="card total">
+                <span class="card-titulo">Saldo Total</span>
+                <span class="card-valor" id="saldo-total">R$ 0,00</span>
+            </div>
+        </section>
+
+        <!-- Estrutura Inferior -->
+        <main class="conteudo-principal">
+            
+            <div class="coluna-esquerda">
+                <!-- Painel de Cadastro -->
+                <section class="painel-form">
+                    <form id="form-transacao">
+                        <div class="form-grupo">
+                            <label for="descricao">Descrição</label>
+                            <input type="text" id="descricao" placeholder="Ex: Salário, Aluguel, Mercado" required autocomplete="off">
+                        </div>
+                        
+                        <div class="form-grupo">
+                            <label for="valor">Valor (R$)</label>
+                            <input type="number" id="valor" step="0.01" min="0.01" placeholder="0,00" required>
+                        </div>
+
+                        <div class="form-grupo">
+                            <label for="tipo">Tipo de Movimentação</label>
+                            <select id="tipo" required>
+                                <option value="entrada">Entrada (+)</option>
+                                <option value="saida">Saída (-)</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn-submit">Adicionar Lançamento</button>
+                    </form>
+                </section>
+
+                <!-- Widget de Chamada para Ação (Apoio via Mercado Pago) -->
+                <section class="painel-apoio">
+                    <p class="apoio-texto">Gostou da ferramenta? Você pode <strong>apoiar o nosso projeto</strong> para mantermos novas atualizações ativas!</p>
+                    <a href="https://mpago.la/2SShFd2" target="_blank" class="btn-apoio">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                        Apoiando via Mercado Pago
+                    </a>
+                </section>
+            </div>
+
+            <!-- Painel do Histórico Real -->
+            <section class="painel-transacoes">
+                <div class="topo-historico">
+                    <span class="titulo-lista">Histórico de Transações</span>
+                    <div class="filtros-container">
+                        <button class="btn-filtro ativo" onclick="filtrarHistorico('todos', this)">Todos</button>
+                        <button class="btn-filtro" onclick="filtrarHistorico('entrada', this)">Entradas</button>
+                        <button class="btn-filtro" onclick="filtrarHistorico('saida', this)">Saídas</button>
+                    </div>
+                </div>
+
+                <div class="lista-container" id="lista-transacoes">
+                    <!-- Itens inseridos dinamicamente via JavaScript -->
+                </div>
+
+                <button class="btn-limpar" id="btn-limpar-tudo" onclick="limparTudo()" style="display: none;">Limpar Histórico</button>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // Seletores DOM
+        const form = document.getElementById('form-transacao');
+        const inputDescricao = document.getElementById('descricao');
+        const inputValor = document.getElementById('valor');
+        const inputTipo = document.getElementById('tipo');
+        const listaTransacoes = document.getElementById('lista-transacoes');
+        const btnLimparTudo = document.getElementById('btn-limpar-tudo');
+        
+        const displayEntradas = document.getElementById('total-entradas');
+        const displaySaidas = document.getElementById('total-saidas');
+        const displayTotal = document.getElementById('saldo-total');
+
+        // Estado da Aplicação (LocalStorage Integrado)
+        let transacoes = JSON.parse(localStorage.getItem('financas_pro_premium')) || [];
+        let filtroAtual = 'todos';
+
+        // Inicializa data atual estruturada
+        document.getElementById('data-atual').innerText = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'short' });
+
+        // Motor de Cálculo Matemático do Saldo Total
+        function recalcularDashboard() {
+            const entradas = transacoes
+                .filter(t => t.tipo === 'entrada')
+                .reduce((soma, t) => soma + t.valor, 0);
+
+            const saidas = transacoes
+                .filter(t => t.tipo === 'saida')
+                .reduce((soma, t) => soma + t.valor, 0);
+
+            const saldoTotal = entradas - saidas;
+
+            displayEntradas.innerText = formatarMoeda(entradas);
+            displaySaidas.innerText = formatarMoeda(saidas);
+            displayTotal.innerText = formatarMoeda(saldoTotal);
+
+            if (saldoTotal < 0) {
+                displayTotal.style.color = 'var(--cor-saida)';
+            } else if (saldoTotal > 0) {
+                displayTotal.style.color = 'var(--cor-entrada)';
+            } else {
+                displayTotal.style.color = 'var(--texto-p)';
+            }
+
+            btnLimparTudo.style.display = transacoes.length > 0 ? 'block' : 'none';
+        }
+
+        function formatarMoeda(valor) {
+            return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        function renderizarLista() {
+            listaTransacoes.innerHTML = '';
+
+            const transacoesFiltradas = transacoes.filter(t => {
+                if (filtroAtual === 'todos') return true;
+                return t.tipo === filtroAtual;
+            });
+
+            if (transacoesFiltradas.length === 0) {
+                listaTransacoes.innerHTML = `<div class="lista-vazia">Nenhuma movimentação registrada neste filtro.</div>`;
+                return;
+            }
+
+            [...transacoesFiltradas].reverse().forEach(t => {
+                const row = document.createElement('div');
+                row.classList.add('item-transacao');
+
+                const sinal = t.tipo === 'entrada' ? '+' : '-';
+                const classeCor = t.tipo === 'entrada' ? 'tipo-entrada' : 'tipo-saida';
+
+                row.innerHTML = `
+                    <div class="info-esquerda">
+                        <span class="transacao-desc">${t.descricao}</span>
+                        <span class="transacao-data">${t.data}</span>
+                    </div>
+                    <div class="info-direita">
+                        <span class="transacao-valor ${classeCor}">${sinal} ${formatarMoeda(t.valor)}</span>
+                        <button class="btn-deletar" onclick="removerTransacao(${t.id})" title="Remover item">✕</button>
+                    </div>
+                `;
+                listaTransacoes.appendChild(row);
+            });
+        }
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const dataAgendada = new Date();
+            const novaMovimentacao = {
+                id: Date.now(),
+                descricao: inputDescricao.value.trim(),
+                valor: parseFloat(inputValor.value),
+                tipo: inputTipo.value,
+    
